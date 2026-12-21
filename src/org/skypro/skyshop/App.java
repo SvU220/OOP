@@ -3,15 +3,15 @@ package org.skypro.skyshop;
 import org.skypro.skyshop.basket.ProductBasket;
 import org.skypro.skyshop.product.*;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.util.List;
+
 public class App {
     public static void main(String[] args) throws BestResultNotFound {
 
         try {
             eXp();
         } catch (IllegalArgumentException e) {
-            e.printStackTrace();
+            System.out.println("Проверка цены: " + e.getMessage());
         }
 
         System.out.println();
@@ -31,14 +31,10 @@ public class App {
         productBasket.productAdd(product2);
         productBasket.productAdd(product3);
         productBasket.productAdd(product4);
+        productBasket.productAdd(new SimpleProduct("степлер", 350));
 
         System.out.println("печать корзины и получение общей стоимости, результат:");
         productBasket.printBasket();
-
-        System.out.println();
-        System.out.println("попытка добавить продукт в заполненную корзину, результат:");
-        Product product = new SimpleProduct("ежедневник", 500);
-        productBasket.productAdd(product);
 
         System.out.println();
         System.out.println("поиск товара в корзине по названию, если товар есть в корзине, результат:");
@@ -51,6 +47,23 @@ public class App {
         System.out.println(productBasket.findProduct(targetTitle1));
 
         System.out.println();
+        System.out.println("Удалённые товары:");
+        List<Product> removed = productBasket.removeProductsByName("степлер");
+        for (Product product : removed) {
+            System.out.println(product);
+        }
+        System.out.println("\nКорзина после удаления степлеров:");
+        productBasket.printBasket();
+
+        System.out.println("\nУдаление товара «карандаш»:");
+        List<Product> missing = productBasket.removeProductsByName("карандаш");
+        if (missing.isEmpty()) {
+            System.out.println("Список пуст");
+        }
+        System.out.println("Содержимое корзины:");
+        productBasket.printBasket();
+
+        System.out.println();
         System.out.println("очистка и печать пустой корзины, результат:");
         productBasket.clearBasket();
         productBasket.printBasket();
@@ -60,7 +73,7 @@ public class App {
         String targetTitle2 = "степлер";
         System.out.println(productBasket.findProduct(targetTitle2));
 
-        SearchEngine checkElements = new SearchEngine(20);
+        SearchEngine checkElements = new SearchEngine();
 
         Article article0 = new Article("отзыв на степлер", "отличный");
         Article article1 = new Article("отзыв на блокнот", "хороший");
@@ -71,17 +84,26 @@ public class App {
         checkElements.add(product3);
         checkElements.add(product1);
         checkElements.add(product2);
+        checkElements.add(product0);
+        checkElements.add(product4);
+        checkElements.add(new Article("обзор блокнотов", "Сравнение обложек"));
+        checkElements.add(new Article("обзор ручек", "Сравнение цветов"));
+        checkElements.add(new Article("обзор календарей", "Настольные модели"));
 
         System.out.println();
         System.out.println("поиск товара и статей по названию, результат:");
-        checkElements.search("степлер");
-        checkElements.search("блокнот");
-        checkElements.search("календарь");
+        for (String term : List.of("степлер", "блокнот", "календарь", "о")) {
+            List<Searchable> results = checkElements.search(term);
+            System.out.println("\nЗапрос «" + term + "». Найдено: " + results.size());
+            for (Searchable result : results) {
+                System.out.println(result);
+            }
+        }
 
         try {
             System.out.println();
             System.out.println("поиск самого подходящего элемента");
-            checkElements.searchable("kjdhk");
+            checkElements.searchable("календарь");
         } catch (BestResultNotFound e) {
             e.printStackTrace();
         }
