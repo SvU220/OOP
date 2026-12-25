@@ -4,6 +4,7 @@ import org.skypro.skyshop.basket.ProductBasket;
 import org.skypro.skyshop.product.*;
 
 import java.util.List;
+import java.util.Map;
 
 public class App {
     public static void main(String[] args) throws BestResultNotFound {
@@ -93,9 +94,9 @@ public class App {
         System.out.println();
         System.out.println("поиск товара и статей по названию, результат:");
         for (String term : List.of("степлер", "блокнот", "календарь", "о")) {
-            List<Searchable> results = checkElements.search(term);
+            Map<String, Searchable> results = checkElements.search(term);
             System.out.println("\nЗапрос «" + term + "». Найдено: " + results.size());
-            for (Searchable result : results) {
+            for (Searchable result : results.values()) {
                 System.out.println(result);
             }
         }
